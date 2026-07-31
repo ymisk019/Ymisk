@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Vice District — Open World Game</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===================== LOADING SCREEN ===================== -->
+  <div id="loading-screen" class="screen">
+    <div class="loading-inner">
+      <h1 class="game-logo">VICE <span>DISTRICT</span></h1>
+      <div class="progress-track"><div id="loading-bar" class="progress-fill"></div></div>
+      <p id="loading-text">Loading assets… 0%</p>
+      <p class="loading-tip" id="loading-tip">Tip: Press E to enter a nearby vehicle.</p>
+    </div>
+  </div>
+
+  <!-- ===================== MAIN MENU ===================== -->
+  <div id="main-menu" class="screen hidden">
+    <div class="menu-panel">
+      <h1 class="game-logo">VICE <span>DISTRICT</span></h1>
+      <button class="menu-btn" id="btn-play">Play</button>
+      <button class="menu-btn" id="btn-continue">Continue (Load Save)</button>
+      <button class="menu-btn" id="btn-multiplayer">Multiplayer</button>
+      <button class="menu-btn" id="btn-settings">Settings</button>
+      <p class="menu-footer">HTML5 / Canvas / WebGL open-world demo</p>
+    </div>
+  </div>
+
+  <!-- ===================== SETTINGS MENU ===================== -->
+  <div id="settings-menu" class="screen hidden">
+    <div class="menu-panel wide">
+      <h2>Settings</h2>
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tab-graphics">Graphics</button>
+        <button class="tab-btn" data-tab="tab-audio">Audio</button>
+        <button class="tab-btn" data-tab="tab-controls">Controls</button>
+      </div>
+
+      <div id="tab-graphics" class="tab-content active">
+        <label>Quality
+          <select id="opt-quality">
+            <option value="low" selected>Low (recommended)</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </label>
+        <label>Shadows
+          <input type="checkbox" id="opt-shadows" />
+        </label>
+        <label>Weather
+          <select id="opt-weather">
+            <option value="sunny" selected>Sunny</option>
+            <option value="rain">Rain</option>
+            <option value="fog">Fog</option>
+          </select>
+        </label>
+        <label>Show FPS Counter
+          <input type="checkbox" id="opt-fps" checked />
+        </label>
+      </div>
+
+      <div id="tab-audio" class="tab-content">
+        <label>Master Volume
+          <input type="range" id="opt-vol-master" min="0" max="100" value="70" />
+        </label>
+        <label>Music Volume
+          <input type="range" id="opt-vol-music" min="0" max="100" value="50" />
+        </label>
+        <label>SFX Volume
+          <input type="range" id="opt-vol-sfx" min="0" max="100" value="80" />
+        </label>
+      </div>
+
+      <div id="tab-controls" class="tab-content">
+        <div class="controls-grid">
+          <div><b>W A S D</b><span>Move</span></div>
+          <div><b>Shift</b><span>Run</span></div>
+          <div><b>Space</b><span>Jump</span></div>
+          <div><b>E</b><span>Enter / Exit Vehicle</span></div>
+          <div><b>Left Mouse</b><span>Shoot</span></div>
+          <div><b>Right Mouse</b><span>Aim</span></div>
+          <div><b>F</b><span>Interact</span></div>
+          <div><b>Esc</b><span>Pause</span></div>
+        </div>
+        <p class="hint">On touch devices, on-screen joysticks and buttons appear automatically.</p>
+      </div>
+
+      <div class="menu-row">
+        <button class="menu-btn" id="btn-settings-back">Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== MULTIPLAYER MENU ===================== -->
+  <div id="multiplayer-menu" class="screen hidden">
+    <div class="menu-panel wide">
+      <h2>Multiplayer</h2>
+      <label>Server URL
+        <input type="text" id="mp-server-url" placeholder="ws://localhost:3000" value="http://localhost:3000" />
+      </label>
+      <label>Player Name
+        <input type="text" id="mp-player-name" placeholder="Your name" maxlength="16" />
+      </label>
+      <label>Room ID
+        <input type="text" id="mp-room-id" placeholder="room-1" value="room-1" />
+      </label>
+      <div class="menu-row">
+        <button class="menu-btn" id="btn-mp-connect">Connect &amp; Play</button>
+        <button class="menu-btn" id="btn-mp-back">Back</button>
+      </div>
+      <p id="mp-status" class="hint">Not connected. Run the included Node.js server to enable multiplayer.</p>
+    </div>
+  </div>
+
+  <!-- ===================== PAUSE MENU ===================== -->
+  <div id="pause-menu" class="screen hidden overlay">
+    <div class="menu-panel">
+      <h2>Paused</h2>
+      <button class="menu-btn" id="btn-resume">Resume</button>
+      <button class="menu-btn" id="btn-pause-settings">Settings</button>
+      <button class="menu-btn" id="btn-save">Save Progress</button>
+      <button class="menu-btn" id="btn-quit">Quit to Main Menu</button>
+    </div>
+  </div>
+
+  <!-- ===================== GAME CANVAS ===================== -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ===================== HUD ===================== -->
+  <div id="hud" class="hidden">
+
+    <div id="fps-counter">60 FPS</div>
+
+    <div id="top-left-hud">
+      <div class="bar-wrap">
+        <span class="bar-label">HP</span>
+        <div class="bar-track"><div id="health-bar" class="bar-fill health"></div></div>
+      </div>
+      <div class="bar-wrap">
+        <span class="bar-label">AR</span>
+        <div class="bar-track"><div id="armor-bar" class="bar-fill armor"></div></div>
+      </div>
+    </div>
+
+    <div id="wanted-level">
+      <span id="wanted-stars">☆☆☆☆☆</span>
+    </div>
+
+    <div id="money-counter">$ <span id="money-value">0</span></div>
+
+    <div id="weapon-hud">
+      <span id="weapon-name">Fists</span>
+      <span id="weapon-ammo"></span>
+    </div>
+
+    <div id="minimap-wrap">
+      <canvas id="minimap" width="180" height="180"></canvas>
+      <div id="minimap-compass">N</div>
+    </div>
+
+    <div id="mission-hud" class="hidden">
+      <h3 id="mission-title"></h3>
+      <p id="mission-desc"></p>
+    </div>
+
+    <div id="crosshair" class="hidden">+</div>
+
+    <div id="interact-prompt" class="hidden">Press <b>E</b> / <b>Tap</b> to enter vehicle</div>
+
+    <div id="online-count" class="hidden">Online: <span id="online-count-value">0</span></div>
+
+    <!-- Chat -->
+    <div id="chat-box" class="hidden">
+      <div id="chat-messages"></div>
+      <input type="text" id="chat-input" maxlength="120" placeholder="Press Enter to chat…" />
+    </div>
+
+    <!-- On-screen notifications -->
+    <div id="notification-area"></div>
+  </div>
+
+  <!-- ===================== MOBILE CONTROLS ===================== -->
+  <div id="mobile-controls" class="hidden">
+    <div id="joystick-move" class="joystick">
+      <div class="joystick-base"><div class="joystick-thumb" id="joystick-move-thumb"></div></div>
+    </div>
+
+    <div id="joystick-cam" class="joystick right">
+      <div class="joystick-base"><div class="joystick-thumb" id="joystick-cam-thumb"></div></div>
+    </div>
+
+    <div id="mobile-buttons-left">
+      <button class="m-btn" id="btn-m-enter">ENTER</button>
+      <button class="m-btn" id="btn-m-exit">EXIT</button>
+      <button class="m-btn" id="btn-m-interact">USE</button>
+    </div>
+
+    <div id="mobile-buttons-right">
+      <button class="m-btn round" id="btn-m-shoot">🔫</button>
+      <button class="m-btn round" id="btn-m-jump">JUMP</button>
+      <button class="m-btn round" id="btn-m-run">RUN</button>
+    </div>
+
+    <div id="mobile-buttons-vehicle" class="hidden">
+      <button class="m-btn" id="btn-m-accelerate">GAS</button>
+      <button class="m-btn" id="btn-m-brake">BRAKE</button>
+      <button class="m-btn" id="btn-m-handbrake">H-BRK</button>
+    </div>
+  </div>
+
+  <!-- Load Three.js + Socket.IO with an automatic fallback CDN, in case
+       cdnjs.cloudflare.com is blocked on this network/device. Only after
+       both succeed does script.js (the game itself) load. -->
+  <script>
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('failed: ' + src));
+        document.head.appendChild(s);
+      });
+    }
+    async function loadWithFallback(urls) {
+      let lastErr;
+      for (const url of urls) {
+        try { await loadScript(url); return; } catch (e) { lastErr = e; }
+      }
+      throw lastErr;
+    }
+    (async () => {
+      try {
+        await loadWithFallback([
+          'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
+          'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'
+        ]);
+        await loadWithFallback([
+          'https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js',
+          'https://cdn.jsdelivr.net/npm/socket.io-client@4.7.2/dist/socket.io.min.js'
+        ]);
+        await loadScript('script.js');
+      } catch (e) {
+        const text = document.getElementById('loading-text');
+        const bar = document.getElementById('loading-bar');
+        if (text) text.textContent = 'No internet access to load required libraries (tried 2 CDNs). Check your connection, then reload.';
+        if (bar) bar.style.background = '#cc3333';
+        console.error(e);
+      }
+    })();
+  </script>
+</body>
+</html>
